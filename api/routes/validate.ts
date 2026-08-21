@@ -1,8 +1,8 @@
 import type { Context } from 'hono'
-import { cached } from '../cache'
-import { fetchAccount, HenrikError } from '../henrik'
-import type { AccountInfo } from '../../src/shared/stats'
-import { NAME_RE, TAG_RE } from '../validate-params'
+import { cached } from '../cache.js'
+import { fetchAccount, HenrikError } from '../henrik.js'
+import type { AccountInfo } from '../../src/shared/stats.js'
+import { NAME_RE, TAG_RE } from '../validate-params.js'
 
 const CACHE_TTL_MS = 60 * 60_000 // accounts rarely change
 

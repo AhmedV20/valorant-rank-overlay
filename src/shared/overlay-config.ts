@@ -4,7 +4,7 @@
  * and the API (derives the stats query). Keep this framework-free.
  */
 
-import { normalizeHex } from './colors'
+import { normalizeHex } from './colors.js'
 
 export const REGIONS = ['eu', 'na', 'ap', 'kr', 'latam', 'br'] as const
 export type Region = (typeof REGIONS)[number]

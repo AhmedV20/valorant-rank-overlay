@@ -1,9 +1,9 @@
 import type { Context } from 'hono'
-import { recordOf, toMatches } from '../aggregate'
-import { cached } from '../cache'
-import { fetchMmr, fetchMmrHistory, HenrikError, tierIconUrl } from '../henrik'
-import type { StatsPayload } from '../../src/shared/stats'
-import { NAME_RE, TAG_RE } from '../validate-params'
+import { recordOf, toMatches } from '../aggregate.js'
+import { cached } from '../cache.js'
+import { fetchMmr, fetchMmrHistory, HenrikError, tierIconUrl } from '../henrik.js'
+import type { StatsPayload } from '../../src/shared/stats.js'
+import { NAME_RE, TAG_RE } from '../validate-params.js'
 
 const CACHE_TTL_MS = 60_000
 

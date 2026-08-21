@@ -5,7 +5,7 @@
  * fetch is injectable so tests can pass a stub.
  */
 
-import { HISTORY_PAGE_SIZE, type RawHistoryEntry } from './aggregate'
+import { HISTORY_PAGE_SIZE, type RawHistoryEntry } from './aggregate.js'
 
 const BASE = 'https://api.henrikdev.xyz'
 

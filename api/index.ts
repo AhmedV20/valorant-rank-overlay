@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { handle } from 'hono/vercel'
-import { statsHandler } from './routes/stats'
-import { validateHandler } from './routes/validate'
+import { statsHandler } from './routes/stats.js'
+import { validateHandler } from './routes/validate.js'
 
 export const app = new Hono()
 
