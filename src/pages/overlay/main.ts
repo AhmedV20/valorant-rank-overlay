@@ -60,9 +60,11 @@ if (!parsed.ok) {
   }
 
   if (!cfg.winrate) {
-    design.root.querySelectorAll('[data-el="wr-chip"], [data-el="wr-wrap"]').forEach((el) => {
-      el.classList.add('hidden')
-    })
+    design.root
+      .querySelectorAll('[data-el="wr-chip"], [data-el="wr-wrap"], [data-el="blk-wr"]')
+      .forEach((el) => {
+        el.classList.add('hidden')
+      })
   }
 
   function schedule(ms: number) {

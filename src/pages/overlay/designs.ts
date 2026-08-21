@@ -388,7 +388,7 @@ function design4(cfg: OverlayConfig, edit: boolean): OverlayDesign {
             <div class="wld4-cell"><span class="wld4-num draw" data-el="draws">—</span><span class="wld4-lbl">D</span></div>
           </div>
         </div>
-        <div class="blk blk-wr" data-el="wr-chip"><span class="wr4" data-el="wr">—%</span></div>
+        <div class="blk blk-wr" data-el="blk-wr"><span class="wr4" data-el="wr">—%</span></div>
         <div class="blk blk-history" data-el="blk-history">
           <div class="hist4-title" data-el="hist-title">LAST 24</div>
           <div class="hist4-strip" data-el="strip"></div>
