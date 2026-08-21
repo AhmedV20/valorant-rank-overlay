@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
-import { handle } from 'hono/vercel'
 import { statsHandler } from './routes/stats.js'
 import { validateHandler } from './routes/validate.js'
+
+export const runtime = 'nodejs'
 
 export const app = new Hono()
 
@@ -15,5 +16,9 @@ app.onError((err, c) => {
   return c.json({ error: 'INTERNAL', message: 'Unexpected server error' }, 500)
 })
 
-// Vercel: this file (api/index.ts) is the serverless function entry.
-export default handle(app)
+// Vercel Functions API — named HTTP-method exports (Web fetch style).
+// The vercel.json rewrite sends /api/* here with the original path intact.
+export const GET = (request: Request) => app.fetch(request)
+export const POST = GET
+export const HEAD = GET
+export const OPTIONS = GET
