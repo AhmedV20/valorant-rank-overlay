@@ -1,96 +1,129 @@
+<div align="center">
+
 # Valorant Rank Overlay
 
-Free, open-source **Valorant rank overlay for OBS** — live rank, RR, peak, winrate and match
-history for **any Riot ID**. Pick a design, copy one link into OBS, done. The data refreshes by
+**Free & open-source Valorant overlay for OBS** — live rank, RR, peak, winrate and match
+history for **any Riot ID**. Pick a design, copy one link into OBS, done. The data refreshes
 itself — no F5, no OBS refresh, ever.
 
-<p align="center">
-  <em>screenshots coming soon — add a PNG/GIF of the dashboard and each design here</em>
-</p>
+[![CI](https://github.com/AhmedV20/valorant-rank-overlay/actions/workflows/ci.yml/badge.svg)](https://github.com/AhmedV20/valorant-rank-overlay/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-ff2f3d.svg)](LICENSE)
+[![Live demo](https://img.shields.io/website?url=https%3A%2F%2Fvalorant-rank-overlay-eight.vercel.app%2F&label=live%20demo)](https://valorant-rank-overlay-eight.vercel.app/)
 
-## Features
+![Dashboard](overlay-site.png)
 
-- **Any account** — enter your Riot ID (`name#tag`) and region; the account is validated live.
-- **4 designs** — Wide HUD · vertical Card · under-cam Bar · and **Custom**: a horizontal card
-  where you drag, resize (corner handles) and remove (×) every block yourself — the layout is
-  saved straight into your OBS link.
-- **6 themes** (red, cyber, glass, purple, toxic, gold) **+ any custom accent color** — and the
-  dashboard re-skins itself to match your choice.
-- **Transparent or solid background** per overlay.
+</div>
+
+---
+
+## ✨ Features
+
+- **Any account** — type a Riot ID (`name#tag`) + region; the account is validated live before
+  you ever copy a link.
+- **4 designs** —
+  - **Design 1 · Wide** — horizontal HUD
+  - **Design 2 · Card** — vertical sidebar card
+  - **Design 3 · Bar** — compact bar made to sit under your webcam
+  - **Design 4 · Custom** — a horizontal card where **you** drag, resize (corner handles) and
+    remove (×) every block; the layout is saved straight into your OBS link
+- **6 themes** (red · cyber · glass · purple · toxic · gold) **+ any custom accent color** — and
+  the dashboard itself re-skins to match your pick.
+- **Transparent or solid background** on every overlay.
 - **Real Valorant rank icons** (with a clean SVG fallback).
-- **Auto-refresh** — the overlay refetches and repaints in place (default every 2 min, 30 s–5 min
-  configurable). No page reload, zero flicker in OBS.
-- **Session mode** — count W/L/D from your stream start (or any custom time), not the last N games.
-- **One-screen dashboard** — everything fits without scrolling; instructions live behind the
-  **?** button in the header.
-- No accounts, no tracking, no database — your overlay config lives in the URL.
+- **Auto-refresh** — the overlay refetches and repaints in place (30 s – 5 min, 2 min default).
+  No page reloads, zero flicker, works forever in OBS.
+- **Session mode** — count W/L/D from your stream start (or any custom time) instead of the
+  last N games.
+- **One-screen dashboard** — everything visible without scrolling; OBS instructions live behind
+  the **?** button in the header.
+- **No accounts, no tracking, no database** — your whole overlay config lives in the URL.
 
-## Quick start (streamers)
+## 🚀 Quick start (streamers)
 
-1. Open the site and type your Riot ID + region.
-2. Pick a design and options — the preview updates live.
-3. Copy the generated URL. In OBS: **Sources → + → Browser**, paste the URL, set the size:
+1. Open the [live demo](https://valorant-rank-overlay-eight.vercel.app/) (or your own deploy)
+   and enter your Riot ID + region.
+2. Pick a design and options — the preview updates live with your real data.
+3. Hit **Copy**, then in OBS: **Sources → + → Browser** → paste the URL → set the size:
 
-| Design           | Width × Height |
-| ---------------- | -------------- |
-| Design 1 · Wide  | 520 × 226      |
-| Design 2 · Card  | 240 × 520      |
-| Design 3 · Bar   | 640 × 150      |
-| Design 4 · Custom| 640 × 150      |
+| Design            | Width × Height |
+| ----------------- | -------------- |
+| Design 1 · Wide   | 520 × 226      |
+| Design 2 · Card   | 240 × 520      |
+| Design 3 · Bar    | 640 × 150      |
+| Design 4 · Custom | 640 × 150      |
 
-That's it. Leave the source running — the overlay keeps itself up to date. Need help? The **?**
-button in the site header opens the full OBS instructions.
+Leave the source running — the overlay keeps itself up to date for the whole stream.
 
-## Tech stack
+## 🛠 Tech stack
 
-**TypeScript** everywhere · **Hono** API on **Vercel Functions** · **Vite + React** dashboard · a
-**zero-dependency** overlay page (repaints in place, no flicker) · **Vitest** tests ·
-**GitHub Actions** CI (lint → typecheck → test → build) · deploys via Vercel.
-
-### Project layout
+| Layer        | Tech                                                             |
+| ------------ | ---------------------------------------------------------------- |
+| Language     | TypeScript everywhere                                            |
+| API          | [Hono](https://hono.dev) on Vercel Functions — `/api/stats`, `/api/validate`, `/api/healthz` |
+| Dashboard    | Vite + React — one screen, live preview, drag-and-drop editor    |
+| Overlay page | Zero-dependency vanilla TS — repaints in place, never reloads    |
+| Tests        | Vitest (57 specs: config codec, colors, API routes, caching)     |
+| Quality      | ESLint · Prettier · strict TypeScript                            |
+| CI           | GitHub Actions — lint → typecheck → test → build                 |
+| Hosting      | Vercel (free tier)                                               |
 
 ```
-api/        Hono API (Vercel functions): /api/stats, /api/validate, /api/healthz
+api/        Hono API (Vercel functions)
 src/shared  config codec, color engine and types shared by API and pages
-src/pages   builder/ (React dashboard) · overlay/ (vanilla TS, flicker-free repaint)
-tests/      vitest specs (config codec, aggregation, cache, colors, API routes)
+src/pages   builder/ (React dashboard) · overlay/ (vanilla TS overlay page)
+tests/      vitest specs
 ```
 
-## Self-hosting / development
+## 💻 Development
 
 ```bash
 npm install
-cp .env.example .env        # add your HENRIK_API_KEY (free key at henrikdev.xyz)
+cp .env.example .env        # add your HENRIK_API_KEY (free at henrikdev.xyz)
 npm run dev                 # dashboard on http://localhost:5173, API on :3000
 ```
 
-Other scripts: `npm test` · `npm run lint` · `npm run typecheck` · `npm run build`
+| Script              | What it does                  |
+| ------------------- | ----------------------------- |
+| `npm run dev`       | Dashboard + local API together |
+| `npm test`          | Run the test suite            |
+| `npm run lint`      | ESLint                        |
+| `npm run typecheck` | Strict TypeScript check       |
+| `npm run build`     | Production build              |
 
-### Deploy
+## ☁️ Deploy
 
-Deployments happen through **Vercel** (GitHub Actions only runs checks — see CI):
+Deployments run through **Vercel** — GitHub Actions only runs checks:
 
-1. **Rotate your Henrik API key if it was ever committed anywhere.** Then create a key at
-   [henrikdev.xyz](https://henrikdev.xyz) — the free tier is enough.
-2. Import this repo in the [Vercel dashboard](https://vercel.com/new) (Root Directory = repo
-   root). Vercel reads `vercel.json` — no other configuration needed.
-3. In the Vercel project settings add the environment variable `HENRIK_API_KEY`
-   (Production + Preview), then **Redeploy** once so it takes effect.
+1. **Rotate your Henrik API key if it was ever committed anywhere**, then create a fresh key at
+   [henrikdev.xyz](https://henrikdev.xyz) (the free tier is enough).
+2. Import the repo in the [Vercel dashboard](https://vercel.com/new) — Root Directory = repo
+   root. `vercel.json` handles the rest.
+3. Add the environment variable `HENRIK_API_KEY` (Production + Preview), then **Redeploy** once.
 
-From then on Vercel deploys automatically on every push to `main` (and gives each pull request a
-preview URL). You can also trigger a deploy manually anytime from the Vercel dashboard
-(**Deployments → … → Redeploy**).
-
-Releases: push a tag (`v1.0.0`) and GitHub creates a Release with auto-generated notes.
+From then on Vercel deploys every push to `main` and gives each pull request a preview URL.
+Push a tag (`v1.0.0`) to publish a GitHub Release with auto-generated notes.
 
 ### How the auto-refresh works
 
 The overlay page never reloads. It fetches `/api/stats` with `cache: 'no-store'` every
 `refresh` seconds and repaints the DOM in place. The API keeps a 60-second per-player cache in
-front of the Henrik API (plus the CDN's `s-maxage=60`), so many viewers/instances of one player
-cost ~1 upstream call per minute and everyone's data is at most ~1–3 minutes old.
+front of the Henrik API (plus the CDN's `s-maxage=60`), so any number of viewers and instances
+of one player cost about one upstream call per minute — and everyone's data stays at most
+~1–3 minutes old without a single manual refresh.
 
-## Credits & legal
+## 🗺 Roadmap
+
+- [ ] More designs and themes
+- [ ] Agent/rank-change alerts for viewers
+- [ ] More games (Legends of Runeterra, LoL via the same Henrik API)
+
+Ideas are welcome — open an issue!
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). PRs pass the same CI checks you see in the badge above.
+
+## ⚖️ Credits & legal
 
 - Match data: [Henrik Dev API](https://henrikdev.xyz) — this project is not affiliated with it.
 - Valorant and rank icons © Riot Games, Inc. This project is not affiliated with Riot Games and
