@@ -24,7 +24,7 @@ import { createDesign } from './designs'
 
 const RETRY_OFFLINE_MS = 30_000
 const RETRY_NOT_FOUND_MS = 60_000
-const TWITCH_POLL_MS = 90_000
+const TWITCH_POLL_MS = 30_000
 
 const parsed = parseOverlayConfig(new URLSearchParams(location.search))
 
@@ -113,25 +113,64 @@ if (!parsed.ok) {
   // stream, not on every poll.
   let lastSeenStartedAt: number | null = cfg.since ?? null
 
+  function getStage(): HTMLElement | null {
+    return design.root.querySelector('[id^="stage"]')
+  }
+
+  // Build the offline banner once — icon on top, OFFLINE text below
+  const offlineBanner = document.createElement('div')
+  offlineBanner.className = 'twitch-offline-banner'
+  offlineBanner.innerHTML = `
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- camera body -->
+      <rect x="6" y="18" width="36" height="26" rx="5" stroke="white" stroke-width="3.5"/>
+      <!-- lens -->
+      <circle cx="24" cy="31" r="8" stroke="white" stroke-width="3"/>
+      <circle cx="24" cy="31" r="3" fill="white"/>
+      <!-- viewfinder bump -->
+      <rect x="42" y="24" width="6" height="12" rx="3" fill="white"/>
+      <!-- signal arcs -->
+      <path d="M54 22 Q60 31 54 40" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M58 16 Q68 31 58 46" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+      <!-- X cross over the whole icon -->
+      <line x1="4" y1="8" x2="60" y2="56" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <line x1="60" y1="8" x2="4" y2="56" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <span>OFFLINE</span>
+  `
+
+  function setOffline(offline: boolean) {
+    const stage = getStage()
+    if (!stage) return
+    if (offline) {
+      stage.classList.add('twitch-offline')
+      if (!offlineBanner.parentElement) stage.appendChild(offlineBanner)
+    } else {
+      stage.classList.remove('twitch-offline')
+      offlineBanner.remove()
+    }
+  }
+
   async function twitchTick() {
     try {
       const res = await fetch(`/api/twitch-status?channel=${encodeURIComponent(cfg.twitch!)}`, {
         cache: 'no-store',
       })
-      if (!res.ok) return // silently skip on API error, retry next poll
+      if (!res.ok) return
 
       const data = (await res.json()) as { live: boolean; startedAt: number | null }
 
       if (data.live && data.startedAt !== null && data.startedAt !== lastSeenStartedAt) {
-        // New stream detected — reset session to the moment the stream started
         lastSeenStartedAt = data.startedAt
         cfg.since = data.startedAt
+        setOffline(false)
         design.setStatus('AUTO SESSION RESET')
-        // Immediately re-fetch stats with the new since value
         tick()
+      } else {
+        setOffline(!data.live)
       }
     } catch {
-      // Network error — just wait for next poll
+      // Network error — wait for next poll
     } finally {
       setTimeout(twitchTick, TWITCH_POLL_MS)
     }
@@ -143,6 +182,6 @@ if (!parsed.ok) {
   if (cfg.twitch) {
     // First poll after 10 s so the initial stats tick can complete first,
     // then every 90 s afterwards.
-    setTimeout(twitchTick, 10_000)
+    setTimeout(twitchTick, 1_000)
   }
 }
