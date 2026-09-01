@@ -904,3 +904,55 @@ input[type='range'] {
     padding-bottom: 4px;
   }
 }
+
+/* ── Twitch auto-session ─────────────────────────────────────────────────── */
+.twitch-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.twitch-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+.twitch-hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--smoke);
+  letter-spacing: 0;
+}
+.twitch-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--accent-line);
+  border-radius: 6px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.twitch-input:focus {
+  border-color: var(--accent);
+}
+.twitch-input::placeholder {
+  color: var(--smoke);
+  opacity: 0.5;
+}
+.twitch-note {
+  font-size: 11.5px;
+  color: var(--smoke);
+  line-height: 1.55;
+  padding: 8px 10px;
+  background: var(--accent-faint);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+  margin-top: 4px;
+}

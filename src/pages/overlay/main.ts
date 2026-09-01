@@ -5,6 +5,10 @@
  * data fresh: fetch → repaint in place every `refresh` seconds (default 120).
  * The page NEVER reloads itself, so OBS shows no flicker and no manual F5 is
  * ever needed. On failure the last good paint stays up and it retries sooner.
+ *
+ * When cfg.twitch is set, a second loop polls /api/twitch-status every 90 s.
+ * If a new stream is detected (started_at changed), cfg.since is updated in
+ * place and stats are re-fetched immediately — no dashboard visit needed.
  */
 
 import '../styles/overlay.css'
@@ -20,6 +24,7 @@ import { createDesign } from './designs'
 
 const RETRY_OFFLINE_MS = 30_000
 const RETRY_NOT_FOUND_MS = 60_000
+const TWITCH_POLL_MS = 90_000
 
 const parsed = parseOverlayConfig(new URLSearchParams(location.search))
 
@@ -67,7 +72,7 @@ if (!parsed.ok) {
       })
   }
 
-  function schedule(ms: number) {
+  function scheduleStats(ms: number) {
     setTimeout(tick, ms)
   }
 
@@ -90,18 +95,54 @@ if (!parsed.ok) {
       design.paint(data, cfg)
       const ts = new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       design.setStatus(`UPDATED ${ts}`)
-      schedule(cfg.refresh * 1000)
+      scheduleStats(cfg.refresh * 1000)
     } catch (err) {
       const status = (err as { status?: number }).status
       if (status === 404) {
         design.setStatus('PLAYER NOT FOUND')
-        schedule(RETRY_NOT_FOUND_MS)
+        scheduleStats(RETRY_NOT_FOUND_MS)
       } else {
         design.setStatus('OFFLINE — RETRYING')
-        schedule(RETRY_OFFLINE_MS)
+        scheduleStats(RETRY_OFFLINE_MS)
       }
     }
   }
 
+  // ── Twitch auto-session ──────────────────────────────────────────────────
+  // Tracks the last stream start time we acted on so we only reset once per
+  // stream, not on every poll.
+  let lastSeenStartedAt: number | null = cfg.since ?? null
+
+  async function twitchTick() {
+    try {
+      const res = await fetch(`/api/twitch-status?channel=${encodeURIComponent(cfg.twitch!)}`, {
+        cache: 'no-store',
+      })
+      if (!res.ok) return // silently skip on API error, retry next poll
+
+      const data = (await res.json()) as { live: boolean; startedAt: number | null }
+
+      if (data.live && data.startedAt !== null && data.startedAt !== lastSeenStartedAt) {
+        // New stream detected — reset session to the moment the stream started
+        lastSeenStartedAt = data.startedAt
+        cfg.since = data.startedAt
+        design.setStatus('AUTO SESSION RESET')
+        // Immediately re-fetch stats with the new since value
+        tick()
+      }
+    } catch {
+      // Network error — just wait for next poll
+    } finally {
+      setTimeout(twitchTick, TWITCH_POLL_MS)
+    }
+  }
+
   tick()
+
+  // Start Twitch polling only when the channel param is present
+  if (cfg.twitch) {
+    // First poll after 10 s so the initial stats tick can complete first,
+    // then every 90 s afterwards.
+    setTimeout(twitchTick, 10_000)
+  }
 }

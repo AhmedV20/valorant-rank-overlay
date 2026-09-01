@@ -127,6 +127,8 @@ export interface OverlayConfig {
   since?: number
   /** design-4 free-form block positions */
   layout?: Layout
+  /** Twitch channel name for auto-session detection */
+  twitch?: string
 }
 
 export type ParseResult = { ok: true; config: OverlayConfig } | { ok: false; error: string }
@@ -180,6 +182,7 @@ export function parseOverlayConfig(query: URLSearchParams): ParseResult {
       refresh: clampInt(query.get('refresh'), REFRESH_MIN, REFRESH_MAX, REFRESH_DEFAULT),
       since,
       layout: Object.keys(layout).length > 0 ? layout : undefined,
+      twitch: query.get('twitch')?.trim().toLowerCase() || undefined,
     },
   }
 }
@@ -200,6 +203,7 @@ export function encodeOverlayConfig(c: OverlayConfig): string {
   p.set('refresh', String(c.refresh))
   if (c.since !== undefined) p.set('since', String(c.since))
   if (c.layout) p.set('layout', encodeLayout(c.layout))
+  if (c.twitch) p.set('twitch', c.twitch)
   return p.toString()
 }
 

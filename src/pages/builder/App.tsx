@@ -59,6 +59,7 @@ export default function App() {
   const [customOn, setCustomOn] = useState(false)
   const [customDt, setCustomDt] = useState('')
   const [bakedSince, setBakedSince] = useState<number | null>(null)
+  const [twitchChannel, setTwitchChannel] = useState('')
   const [validation, setValidation] = useState<Validation>({ state: 'idle' })
   const [helpOpen, setHelpOpen] = useState(false)
 
@@ -133,8 +134,9 @@ export default function App() {
       refresh,
       since: activeSince ?? undefined,
       layout: design === 4 ? { ...DEFAULT_LAYOUT, ...layout } : undefined,
+      twitch: twitchChannel.trim().toLowerCase() || undefined,
     }),
-    [name, tag, region, design, theme, accent, bg, icon, matches, winrate, refresh, activeSince, layout],
+    [name, tag, region, design, theme, accent, bg, icon, matches, winrate, refresh, activeSince, layout, twitchChannel],
   )
 
   const overlayUrl = useMemo(() => `${location.origin}/overlay.html?${encodeOverlayConfig(config)}`, [config])
@@ -262,9 +264,11 @@ export default function App() {
               customOn={customOn}
               customDt={customDt}
               bakedSince={bakedSince}
+              twitchChannel={twitchChannel}
               onSessionOn={setSessionOn}
               onCustomOn={setCustomOn}
               onCustomDt={setCustomDt}
+              onTwitchChannel={setTwitchChannel}
               onStart={startSession}
               onEnd={endSession}
             />
