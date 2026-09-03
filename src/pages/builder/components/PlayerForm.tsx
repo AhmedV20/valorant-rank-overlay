@@ -1,5 +1,6 @@
 /** Player identity: Riot ID (name#tag) + region, with live account validation. */
 
+import { useRef } from 'react'
 import { REGIONS, type Region } from '../../../shared/overlay-config'
 import type { Validation } from '../App'
 
@@ -29,20 +30,37 @@ export default function PlayerForm({
   onRegion: (v: Region) => void
   validation: Validation
 }) {
+  const tagRef = useRef<HTMLInputElement>(null)
+
+  function handleNameChange(value: string) {
+    const hashIdx = value.indexOf('#')
+    if (hashIdx !== -1) {
+      onName(value.slice(0, hashIdx).trim())
+      onTag(value.slice(hashIdx + 1).trim())
+      setTimeout(() => {
+        tagRef.current?.focus()
+        tagRef.current?.select()
+      }, 0)
+    } else {
+      onName(value)
+    }
+  }
+
   return (
     <div className="player-form">
       <div className="riot-id">
         <input
           className="field name"
-          placeholder="Riot ID"
+          placeholder="Riot ID or Riot ID#TAG"
           value={name}
           maxLength={24}
           spellCheck={false}
           autoComplete="off"
-          onChange={(e) => onName(e.target.value)}
+          onChange={(e) => handleNameChange(e.target.value)}
         />
         <span className="hash">#</span>
         <input
+          ref={tagRef}
           className="field tag"
           placeholder="TAG"
           value={tag}

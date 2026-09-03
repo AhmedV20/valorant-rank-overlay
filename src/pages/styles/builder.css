@@ -956,3 +956,33 @@ input[type='range'] {
   border-radius: 4px;
   margin-top: 4px;
 }
+
+/* ── Import link restore ── */
+.url-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.import-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.import-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.import-input:focus {
+  opacity: 1;
+}
+.import-error {
+  margin: 0;
+  font-size: 11.5px;
+  color: #ff6b6b;
+  padding: 4px 6px;
+  background: rgba(255, 107, 107, 0.08);
+  border-left: 2px solid #ff6b6b;
+  border-radius: 4px;
+}

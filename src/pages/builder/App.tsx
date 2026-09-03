@@ -21,6 +21,7 @@ import {
   type OverlayConfig,
   type Region,
   type ThemeId,
+  isThemeId,
 } from '../../shared/overlay-config'
 import DesignControls from './components/DesignControls'
 import InstructionsModal from './components/InstructionsModal'
@@ -175,6 +176,26 @@ export default function App() {
     localStorage.removeItem(SINCE_STORAGE_KEY)
   }
 
+  function handleImport(c: OverlayConfig) {
+    setName(c.name)
+    setTag(c.tag)
+    setRegion(c.region)
+    setDesign(c.design)
+    setTheme(isThemeId(c.theme) ? c.theme : 'red')
+    setAccent(c.accent ?? null)
+    setBg(c.bg)
+    setIcon(c.icon)
+    setMatches(c.matches)
+    setWinrate(c.winrate)
+    setRefresh(c.refresh)
+    setTwitchChannel(c.twitch ?? '')
+    if (c.layout) setLayout(c.layout)
+    if (c.since !== undefined) {
+      setBakedSince(c.since)
+      localStorage.setItem(SINCE_STORAGE_KEY, String(c.since))
+    }
+  }
+
   // the dashboard re-skins itself to the selected overlay theme / custom color
   const accentHex = accent ?? THEME_ACCENTS[theme]
   const rgb = parseHex(accentHex) ?? { r: 255, g: 47, b: 61 }
@@ -284,7 +305,7 @@ export default function App() {
             onLayoutChange={setLayout}
             onResetLayout={() => setLayout({})}
           />
-          <UrlCard url={overlayUrl} ready={playerReady} />
+          <UrlCard url={overlayUrl} ready={playerReady} onImport={handleImport} />
         </div>
       </main>
 

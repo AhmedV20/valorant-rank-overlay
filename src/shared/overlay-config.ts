@@ -104,9 +104,9 @@ export function encodeLayout(l: Layout): string {
 
 export const MATCHES_MIN = 1
 export const MATCHES_MAX = 24
-export const REFRESH_MIN = 30
+export const REFRESH_MIN = 15
 export const REFRESH_MAX = 300
-export const REFRESH_DEFAULT = 120
+export const REFRESH_DEFAULT = 60
 
 export interface OverlayConfig {
   name: string
